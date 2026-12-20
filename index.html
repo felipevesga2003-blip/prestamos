@@ -297,6 +297,34 @@ tr.done td{color:var(--ink-3)}
   .ov{align-items:flex-end;padding:0}
   .dlg{border-radius:18px 18px 0 0;max-height:92vh;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
 }
+/* ── Movimiento (solo transform/opacity: no cuesta rendimiento) ── */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes appIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+:root{--ease:cubic-bezier(.2,.75,.25,1)}
+#app.in{animation:appIn .5s var(--ease) both}
+main.enter .head,main.enter .card{animation:rise .55s var(--ease) both;animation-delay:calc(var(--d,0) * 40ms)}
+main.enter .chart .bar,main.enter-chart .chart .bar{transform-box:fill-box;transform-origin:50% 100%;animation:grow .7s var(--ease) both;animation-delay:var(--b,0ms)}
+main.enter .chart .ln,main.enter-chart .chart .ln{stroke-dasharray:1;animation:draw .9s var(--ease) both .15s}
+main.enter .chart .ar,main.enter-chart .chart .ar{animation:fade .8s ease both .35s}
+main.enter .hb-track i,main.enter .prog i{transform-origin:0 50%;animation:growX .8s var(--ease) both .25s}
+main.enter .cal .c,main.enter-tab .cal .c{animation:fade .4s ease both;animation-delay:calc(var(--r,0) * 45ms + 120ms)}
+main.enter-tab .pane{animation:rise .35s var(--ease) both}
+.card{transition:border-color .2s, box-shadow .2s}
+.btn{transition:background-color .15s, border-color .15s, opacity .15s, transform .12s}
+.btn:active,.icon-btn:active,.btn-new:active{transform:scale(.97)}
+.icon-btn,.btn-new,.qa,.sugg button,.opt,.seg button,.tabs button,.strip a{transition:background-color .15s, color .15s, border-color .15s, box-shadow .15s, transform .12s}
+.nav a{transition:background-color .15s, box-shadow .15s}
+tbody tr.mv td{transition:background-color .12s}
+.li .av{transition:transform .2s var(--ease)}
+.li.link:hover .av{transform:scale(1.06)}
+.hb-track i,.prog i{transition:width .5s var(--ease)}
+.chart .bar{transition:opacity .15s}
+.chart.hov .bar{opacity:.45}
+.chart.hov .bar.on{opacity:1}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -500,7 +528,7 @@ function barSVG(spec, w) {
   const cur = ym(today());
   pts.forEach((p, i) => {
     const bh = (h - B - 8) * p.v / max, y = h - B - bh, bx = L + i * bw + gap / 2, ww = Math.max(1.5, bw - gap), r = Math.min(4, ww / 2, bh);
-    if (p.v > 0) s += `<path class="bar${p.k > cur ? ' dim' : ''}" d="M${bx},${h - B}V${y + r}Q${bx},${y} ${bx + r},${y}H${bx + ww - r}Q${bx + ww},${y} ${bx + ww},${y + r}V${h - B}Z"/>`;
+    if (p.v > 0) s += `<path class="bar${p.k > cur ? ' dim' : ''}" data-i="${i}" style="--b:${Math.round(120 + i / n * 380)}ms" d="M${bx},${h - B}V${y + r}Q${bx},${y} ${bx + r},${y}H${bx + ww - r}Q${bx + ww},${y} ${bx + ww},${y + r}V${h - B}Z"/>`;
     s += `<rect class="hit" data-i="${i}" data-x="${x(i)}" data-y="${y}" x="${L + i * bw}" y="0" width="${bw}" height="${h - B}"/>`;
   });
   return s + xLabels(pts, x, h, w) + '</svg>';
@@ -511,7 +539,7 @@ function lineSVG(spec, w) {
   const x = i => L + (n === 1 ? (w - L) / 2 : (w - L - 8) * i / (n - 1)), y = v => h - B - (h - B - 8) * v / max;
   let d = pts.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(p.v).toFixed(1)).join('');
   let s = `<svg width="${w}" height="${h}">` + axes(spec, w, h, max);
-  s += `<path class="ar" d="${d}L${x(n - 1)},${h - B}L${x(0)},${h - B}Z"/><path class="ln" d="${d}"/>`;
+  s += `<path class="ar" d="${d}L${x(n - 1)},${h - B}L${x(0)},${h - B}Z"/><path class="ln" pathLength="1" d="${d}"/>`;
   s += `<line class="hl" id="hl" x1="0" x2="0" y1="8" y2="${h - B}" style="display:none"/><circle id="hd" r="4.5" fill="var(--accent-line)" stroke="var(--surface)" stroke-width="2" style="display:none"/>`;
   pts.forEach((p, i) => { const x0 = i ? (x(i - 1) + x(i)) / 2 : L, x1 = i < n - 1 ? (x(i) + x(i + 1)) / 2 : w; s += `<rect class="hit" data-i="${i}" data-x="${x(i)}" data-y="${y(p.v)}" x="${x0}" y="0" width="${x1 - x0}" height="${h - B}"/>`; });
   return s + xLabels(pts, x, h, w) + '</svg>';
@@ -522,24 +550,52 @@ function bindTip(el, spec) {
     r.addEventListener('pointerenter', () => {
       const p = spec.pts[+r.dataset.i];
       const bx = +r.dataset.x, by = +r.dataset.y;
+      const bar = el.querySelector(`.bar[data-i="${r.dataset.i}"]`); if (bar) { el.classList.add('hov'); bar.classList.add('on'); }
       tip.innerHTML = `<div>${MESL[p.m - 1]} ${p.y}</div><b class="num">${money(p.v)}</b>${p.extra ? `<div style="opacity:.7">${p.extra}</div>` : ''}`;
       tip.style.left = Math.min(Math.max(bx, 70), el.clientWidth - 70) + 'px'; tip.style.top = by + 'px'; tip.classList.add('on');
       if (hl) { hl.setAttribute('x1', bx); hl.setAttribute('x2', bx); hl.style.display = ''; hd.setAttribute('cx', bx); hd.setAttribute('cy', by); hd.style.display = ''; }
     });
-    r.addEventListener('pointerleave', () => { tip.classList.remove('on'); if (hl) { hl.style.display = 'none'; hd.style.display = 'none'; } });
+    r.addEventListener('pointerleave', () => { tip.classList.remove('on'); el.classList.remove('hov'); el.querySelectorAll('.bar.on').forEach(b => b.classList.remove('on')); if (hl) { hl.style.display = 'none'; hd.style.display = 'none'; } });
   });
 }
 let rzT; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(drawCharts, 80); });
 
 /* ═══════════════════ Vistas ═══════════════════ */
-function render() {
+let animT;
+function render(anim) {
   if (!S.data) return;
   renderSide();
   const m = $('#main'), y = scrollY;
+  clearTimeout(animT); m.classList.remove('enter', 'enter-tab', 'enter-chart');
   m.innerHTML = topBar() + (S.view === 'home' ? viewHome() : viewLoan(S.data.loans.find(l => l.id === S.view)));
+  if (anim && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    m.classList.add(anim);
+    if (anim === 'enter') {
+      m.querySelectorAll('.card').forEach((c, i) => c.style.setProperty('--d', Math.min(i, 10) + 1));
+      countUp(m);
+    }
+    m.querySelectorAll('.cal .y').forEach((yEl, i) => { let c = yEl.nextElementSibling; while (c && c.classList.contains('c')) { c.style.setProperty('--r', i); c = c.nextElementSibling; } });
+    animT = setTimeout(() => m.classList.remove(anim), 1500);
+  }
   drawCharts();
   scrollTo(0, y);
   const a = document.querySelector('.strip a.act'); if (a) a.parentNode.scrollLeft = a.offsetLeft - 16;
+}
+
+// Cifras principales: cuentan hasta su valor al entrar a una vista
+function countUp(root) {
+  root.querySelectorAll('.big.num, .mid.num').forEach(el => {
+    if (el.children.length) return;
+    const txt = el.textContent.trim(); if (!/^\$\s?[\d.]+$/.test(txt)) return;
+    const end = parseMoney(txt); if (end < 1000) return;
+    const t0 = performance.now(), dur = 750;
+    const step = t => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = money(end * e);
+      if (k < 1 && el.isConnected) requestAnimationFrame(step); else el.textContent = txt;
+    };
+    el.textContent = money(0); requestAnimationFrame(step);
+  });
 }
 
 function navItem(l, a) {
@@ -704,7 +760,7 @@ function viewLoan(l) {
 
   <div class="card" style="margin-top:14px">
     <div class="tabs">${tabs.map(([k2, n]) => `<button class="${S.tab === k2 ? 'on' : ''}" data-tab="${k2}">${n}</button>`).join('')}</div>
-    ${S.tab === 'hist' ? histTable(l, a) : S.tab === 'cal' ? calendar(l, a) : S.tab === 'plan' ? planTable(a) : details(l, a)}
+    <div class="pane">${S.tab === 'hist' ? histTable(l, a) : S.tab === 'cal' ? calendar(l, a) : S.tab === 'plan' ? planTable(a) : details(l, a)}</div>
   </div>`;
 }
 function stateKpi(l, a, st) {
@@ -961,12 +1017,12 @@ async function ensureKey(pin) {
   SALT = crypto.getRandomValues(new Uint8Array(16)); KEY = await keyFor(pin, SALT);
 }
 
-function setData(d, keepView) {
+function setData(d, keepView, anim) {
   const prev = S.data ? JSON.stringify(S.data.loans) : '';
   S.data = d; S.synced = Date.now(); S.bad = false;
   if (!keepView && S.view !== 'home' && !d.loans.some(l => l.id === S.view)) S.view = 'home';
   saveCache(d);
-  if (JSON.stringify(d.loans) !== prev) render(); else updSync();
+  if (JSON.stringify(d.loans) !== prev) render(anim); else updSync();
 }
 function updSync() { const s = $('#sync'); if (s) { s.className = 'sync' + (S.busy ? ' busy' : '') + (S.bad ? ' bad' : ''); s.querySelector('.sp').textContent = syncTxt(); } }
 
@@ -1053,8 +1109,8 @@ function fail(msg) {
 function open(pin, data) {
   S.pin = pin; dots('ok');
   try { sessionStorage.setItem('pin', pin); } catch (e) {}
-  $('#app').hidden = false;
-  S.data = null; setData(data);
+  $('#app').hidden = false; $('#app').classList.remove('in'); void $('#app').offsetWidth; $('#app').classList.add('in');
+  S.data = null; setData(data, false, 'enter');
   $('#lock').classList.add('out');
   ensureKey(pin).then(() => saveCache(S.data));
   refresh();
@@ -1086,11 +1142,11 @@ document.addEventListener('click', e => {
     else if (a === 'theme') { const t = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('tema', t); } catch (x) {} barColor(); render(); }
     return;
   }
-  if (go) { const v = go.dataset.go; if (v !== S.view) { S.view = v; S.tab = 'hist'; render(); scrollTo(0, 0); } return; }
+  if (go) { const v = go.dataset.go; if (v !== S.view) { S.view = v; S.tab = 'hist'; scrollTo(0, 0); render('enter'); } return; }
   const mv = e.target.closest('tr.mv');
   if (mv) { const l = S.data.loans.find(x => x.id === mv.dataset.id); const m = l && l.movs.find(x => x.r === +mv.dataset.mv); if (m) movDialog(l.id, m); return; }
-  const tab = e.target.closest('[data-tab]'); if (tab) { S.tab = tab.dataset.tab; render(); return; }
-  const md = e.target.closest('[data-mode]'); if (md) { S.mode = md.dataset.mode; render(); }
+  const tab = e.target.closest('[data-tab]'); if (tab) { if (S.tab !== tab.dataset.tab) { S.tab = tab.dataset.tab; render('enter-tab'); } return; }
+  const md = e.target.closest('[data-mode]'); if (md) { if (S.mode !== md.dataset.mode) { S.mode = md.dataset.mode; render('enter-chart'); } }
 });
 document.addEventListener('keydown', e => {
   if (!S.pin) { if (/^\d$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('⌫'); return; }
