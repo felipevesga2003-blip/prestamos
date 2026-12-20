@@ -1,7 +1,7 @@
 // Préstamos — service worker
 // La app abre al instante desde la copia guardada y se actualiza en segundo plano.
 // Los datos NO pasan por aquí: van directo a la hoja de Google (y la página guarda su propia copia cifrada).
-const CACHE = 'prestamos-v1';
+const CACHE = 'prestamos-v2';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/logo-ui.png', 'icons/icon-192.png', 'icons/icon-32.png', 'icons/favicon.ico', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

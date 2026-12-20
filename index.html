@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#EDEEE9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121311" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#EBEEF4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A1122" media="(prefers-color-scheme: dark)">
 <title>Préstamos</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon.ico" sizes="any">
@@ -27,35 +27,38 @@
 </script>
 <style>
 :root{
-  --bg:#EDEEE9; --surface:#FFFFFF; --surface-2:#F5F5F1; --surface-3:#EBECE6;
-  --ink:#151613; --ink-2:#5B5E56; --ink-3:#92958C; --line:#E2E3DC; --line-2:#D3D5CC;
-  --accent:#C2EC45; --accent-ink:#151613; --accent-line:#6E9412; --accent-soft:#EEF8CF;
-  --warn:#C2512E; --hatch:#C9CBC2;
-  --shadow:0 1px 2px rgba(21,22,19,.04), 0 6px 24px -12px rgba(21,22,19,.10);
+  --bg:#EBEEF4; --surface:#FFFFFF; --surface-2:#F4F6FA; --surface-3:#E5E9F1;
+  --ink:#0E1630; --ink-2:#4E5873; --ink-3:#8790A6; --line:#DDE2EC; --line-2:#CBD2E0;
+  --accent:#C2EC45; --accent-ink:#0E1630; --accent-line:#5E8A0E; --accent-soft:#EEF8CF;
+  --warn:#C2512E; --hatch:#C3CADA;
+  --shadow:0 1px 2px rgba(14,22,48,.05), 0 6px 24px -12px rgba(14,22,48,.14);
+  --glow:none;
   --r:14px; --r-s:10px;
   color-scheme:light;
 }
 :root[data-theme="dark"]{
-  --bg:#0F100E; --surface:#181A16; --surface-2:#1F211C; --surface-3:#272A24;
-  --ink:#F1F2EC; --ink-2:#A6A99F; --ink-3:#71746B; --line:#2A2D27; --line-2:#363931;
-  --accent:#C5F04F; --accent-ink:#141511; --accent-line:#C5F04F; --accent-soft:#2A3313;
-  --warn:#F08A62; --hatch:#3E4239;
-  --shadow:0 1px 0 rgba(255,255,255,.02) inset;
+  --bg:#0A1122; --surface:#111A31; --surface-2:#16203B; --surface-3:#1D2847;
+  --ink:#EEF2FA; --ink-2:#A3ADC4; --ink-3:#6B7693; --line:#1F2A46; --line-2:#2B3858;
+  --accent:#C5F04F; --accent-ink:#0A1122; --accent-line:#C5F04F; --accent-soft:#25361F;
+  --warn:#F08A62; --hatch:#36425F;
+  --shadow:0 1px 0 rgba(255,255,255,.025) inset, 0 10px 30px -18px rgba(0,0,0,.6);
+  --glow:radial-gradient(1100px 700px at 12% -8%, rgba(39,60,120,.45), transparent 70%);
   color-scheme:dark;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#0F100E; --surface:#181A16; --surface-2:#1F211C; --surface-3:#272A24;
-    --ink:#F1F2EC; --ink-2:#A6A99F; --ink-3:#71746B; --line:#2A2D27; --line-2:#363931;
-    --accent:#C5F04F; --accent-ink:#141511; --accent-line:#C5F04F; --accent-soft:#2A3313;
-    --warn:#F08A62; --hatch:#3E4239;
-    --shadow:0 1px 0 rgba(255,255,255,.02) inset;
+    --bg:#0A1122; --surface:#111A31; --surface-2:#16203B; --surface-3:#1D2847;
+    --ink:#EEF2FA; --ink-2:#A3ADC4; --ink-3:#6B7693; --line:#1F2A46; --line-2:#2B3858;
+    --accent:#C5F04F; --accent-ink:#0A1122; --accent-line:#C5F04F; --accent-soft:#25361F;
+    --warn:#F08A62; --hatch:#36425F;
+    --shadow:0 1px 0 rgba(255,255,255,.025) inset, 0 10px 30px -18px rgba(0,0,0,.6);
+    --glow:radial-gradient(1100px 700px at 12% -8%, rgba(39,60,120,.45), transparent 70%);
     color-scheme:dark;
   }
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:14px/1.45 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+body{background:var(--glow),var(--bg);background-attachment:fixed;color:var(--ink);font:14px/1.45 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   -webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1,"ss01" 1}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
@@ -64,7 +67,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
 /* ── Bloqueo ───────────────────────────── */
-#lock{position:fixed;inset:0;z-index:50;padding-top:env(safe-area-inset-top)!important;background:var(--bg);display:flex;flex-direction:column;align-items:center;
+#lock{position:fixed;inset:0;z-index:50;padding-top:env(safe-area-inset-top)!important;background:var(--glow),var(--bg);display:flex;flex-direction:column;align-items:center;
   justify-content:center;gap:28px;padding:24px;transition:opacity .28s ease, transform .28s ease}
 #lock.out{opacity:0;transform:scale(1.04);pointer-events:none}
 .lk-time{font-size:64px;font-weight:500;letter-spacing:-.04em;line-height:1}
@@ -88,7 +91,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 /* ── Estructura ───────────────────────────── */
 #app{display:grid;grid-template-columns:268px 1fr;min-height:100vh}
 #app[hidden]{display:none}
-aside{position:sticky;top:0;height:100vh;padding:calc(22px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px;border-right:1px solid var(--line);background:var(--bg)}
+aside{position:sticky;top:0;height:100vh;padding:calc(22px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px;border-right:1px solid var(--line);background:transparent}
 .brand{display:flex;align-items:center;gap:10px;padding:0 10px;font-weight:600;font-size:16px;letter-spacing:-.01em}
 .brand img{height:26px;width:auto;display:block}
 .nav{flex:1;overflow:auto;display:flex;flex-direction:column;gap:2px;margin:0 -4px;padding:0 4px}
@@ -231,7 +234,7 @@ tr.done td{color:var(--ink-3)}
 .notes{white-space:pre-wrap;color:var(--ink-2);margin:0}
 
 /* ── Modales ───────────────────────────── */
-.ov{position:fixed;inset:0;z-index:40;background:rgba(10,11,9,.42);display:flex;align-items:center;justify-content:center;padding:16px;
+.ov{position:fixed;inset:0;z-index:40;background:rgba(6,10,22,.5);display:flex;align-items:center;justify-content:center;padding:16px;
   opacity:0;transition:opacity .16s}
 .ov.on{opacity:1}
 .dlg{width:100%;max-width:460px;max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:18px;
@@ -1099,7 +1102,7 @@ document.addEventListener('keydown', e => {
 
 /* ═══════════════════ Arranque ═══════════════════ */
 function barColor() {
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.removeAttribute('media'); m.content = isDark() ? '#0F100E' : '#EDEEE9'; });
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.removeAttribute('media'); m.content = isDark() ? '#0A1122' : '#EBEEF4'; });
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { barColor(); if (S.data) render(); });
 if (document.documentElement.dataset.theme) barColor();
