@@ -1,7 +1,7 @@
 // Préstamos — service worker
-// La app abre al instante desde la copia guardada y se actualiza en segundo plano.
+// Con internet abre siempre la última versión publicada; sin internet, la copia guardada.
 // Los datos NO pasan por aquí: van directo a la hoja de Google (y la página guarda su propia copia cifrada).
-const CACHE = 'prestamos-v2';
+const CACHE = 'prestamos-v3';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/logo-ui.png', 'icons/icon-192.png', 'icons/icon-32.png', 'icons/favicon.ico', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -14,31 +14,24 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
-async function avisar() {
-  (await self.clients.matchAll({ type: 'window' })).forEach(c => c.postMessage('nueva-version'));
-}
-
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Página: se sirve la copia guardada y se busca la nueva; si cambió, se avisa
+  // Página: primero la versión publicada (siempre al día); si no hay red o tarda, la copia guardada
   if (req.mode === 'navigate') {
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);
+      const red = fetch('./', { cache: 'no-cache' }).then(res => { if (res.ok) cache.put('./', res.clone()); return res; });
+      const espera = new Promise(r => setTimeout(r, 2500, null));
+      try {
+        const res = await Promise.race([red, espera]);
+        if (res) return res;
+      } catch (x) {}
       const cached = await cache.match('./');
-      const red = fetch('./', { cache: 'no-cache' }).then(async res => {
-        if (res.ok) {
-          const nuevo = await res.clone().text();
-          const viejo = cached ? await cached.clone().text() : null;
-          await cache.put('./', res.clone());
-          if (viejo && viejo !== nuevo) avisar();
-        }
-        return res;
-      }).catch(() => null);
-      if (cached) { e.waitUntil(red); return cached; }
-      return (await red) || new Response('Sin conexión', { status: 503 });
+      if (cached) { e.waitUntil(red.catch(() => {})); return cached; }
+      try { return await red; } catch (x) { return new Response('Sin conexión', { status: 503 }); }
     })());
     return;
   }

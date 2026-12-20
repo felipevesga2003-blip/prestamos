@@ -116,7 +116,7 @@ aside{position:sticky;top:0;height:100vh;padding:calc(22px + env(safe-area-inset
 .icon-btn{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--ink-2)}
 .icon-btn:hover{background:var(--surface-2);color:var(--ink)}
 
-main{padding:26px 32px 60px;min-width:0;max-width:1320px;width:100%}
+main{padding:26px 32px 60px;min-width:0;max-width:1760px;width:100%}
 .top{display:none}
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
 .head h1{margin:0;font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
@@ -1107,12 +1107,9 @@ function barColor() {
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { barColor(); if (S.data) render(); });
 if (document.documentElement.dataset.theme) barColor();
 
-/* App instalable: trabaja sin red con la última versión y avisa si hay una nueva */
+/* App instalable: con internet abre la versión publicada; sin internet, la copia guardada */
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js');
-  navigator.serviceWorker.addEventListener('message', e => {
-    if (e.data === 'nueva-version') toast('Hay una versión nueva de la app <button onclick="location.reload()">Actualizar</button>', 12000);
-  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
 }
 
 buildKeys(); clock(); setInterval(clock, 10000);
