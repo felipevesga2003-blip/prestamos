@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#EBEEF4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A1122" media="(prefers-color-scheme: dark)">
 <title>Préstamos</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Préstamos">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preload" href="icons/logo-ui.png" as="image">
+<link rel="preload" href="icons/logo-white.png" as="image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://script.google.com">
@@ -64,7 +64,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
-body{background:var(--glow),var(--canvas);background-attachment:fixed;color:var(--ink);
+body{background:linear-gradient(var(--canvas),transparent 90px),var(--glow),var(--canvas);background-attachment:fixed;color:var(--ink);
   font:400 15px/1.4 "Geist",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -352,6 +352,9 @@ tr.done td{color:var(--ink-3)}
   .greet.mob-only{display:flex}
   main{padding:calc(14px + env(safe-area-inset-top)) 20px calc(96px + env(safe-area-inset-bottom))}
   #tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--nav);padding:10px 0 calc(8px + env(safe-area-inset-bottom))}
+  #tabbar::before,#tabbar::after{content:"";position:absolute;top:-22px;width:22px;height:22px;pointer-events:none}
+  #tabbar::before{left:0;background:radial-gradient(circle at 100% 0,transparent 21.5px,var(--nav) 22px)}
+  #tabbar::after{right:0;background:radial-gradient(circle at 0 0,transparent 21.5px,var(--nav) 22px)}
   #tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px 0;color:var(--nav-off);font-size:11px;font-weight:500;transition:color .15s}
   #tabbar button svg{width:22px;height:22px}
   #tabbar button.on{color:var(--nav-on);font-weight:600}
@@ -476,7 +479,7 @@ const IC = {
   ext: '<path d="M14 5h5v5M19 5l-8 8M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/>'
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
-const LOGO = '<img src="icons/logo-ui.png" alt="">';
+const LOGO = '<img src="icons/logo-white.png" alt="">';
 
 /* ═══════════════════ Estado ═══════════════════ */
 const S = { pin: null, data: null, view: 'home', back: 'loans', lf: 'act', mm: null, tab: 'hist', mode: 'mes', synced: 0, busy: 0, bad: false, pending: 0 };
@@ -1414,7 +1417,7 @@ document.addEventListener('keydown', e => {
 
 /* ═══════════════════ Arranque ═══════════════════ */
 function barColor() {
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.removeAttribute('media'); m.content = isDark() ? '#0A1122' : '#EBEEF4'; });
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.removeAttribute('media'); m.content = isDark() ? '#0A1122' : '#FFFFFF'; });
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { barColor(); if (S.data) render(); });
 if (document.documentElement.dataset.theme) barColor();
