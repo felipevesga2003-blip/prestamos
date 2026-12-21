@@ -1,7 +1,7 @@
 // Préstamos — service worker
 // Con internet abre siempre la última versión publicada; sin internet, la copia guardada.
 // Los datos NO pasan por aquí: van directo a la hoja de Google (y la página guarda su propia copia cifrada).
-const CACHE = 'prestamos-v3';
+const CACHE = 'prestamos-v4';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/logo-ui.png', 'icons/icon-192.png', 'icons/icon-32.png', 'icons/favicon.ico', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
